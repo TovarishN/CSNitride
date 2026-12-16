@@ -1,0 +1,8 @@
+target/
+__pycache__/
+bin/
+obj/
+/dist/
+node_modules/
+# A local Nitride checkout, see README.md.
+.cargo/

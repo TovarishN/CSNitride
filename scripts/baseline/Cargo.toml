@@ -1,0 +1,19 @@
+# The program fixtures/baseline was recorded with. It builds against the Nitride
+# commit that still held the C# parser; see the README beside it.
+[package]
+name = "csnitride-baseline"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+nitride-cli = { git = "https://github.com/TovarishN/Nitride", rev = "8682abf", default-features = false }
+nitride-codegen = { git = "https://github.com/TovarishN/Nitride", rev = "8682abf" }
+nitride-prepare = { git = "https://github.com/TovarishN/Nitride", rev = "8682abf" }
+serde_json = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
