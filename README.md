@@ -25,6 +25,9 @@ a C# version (`1` to `15`, `7.1` to `7.3`, `CSharp1Safe`, `CSharp3NoQueries`) or
 a `.nproj` whose grammars name the C# functions. Exit code 1 means a file was
 rejected, 2 that nothing could run.
 
+`csnitride prepare CSharp5 [--output file.json]` writes the prepared grammar, as
+`nitride prepare` does; CSNitrogen's `eng/nitride-parity` takes either program.
+
 The server reads `.cs` files as C# 14. The `languageVersion` initialization
 option chooses another version, and `.csharp8` or similar suffixes always select
 theirs. It serves diagnostics, highlighting, outline, folding and selection.

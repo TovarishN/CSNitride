@@ -1,7 +1,7 @@
 //! C# for Nitride: CSNitrogen's grammars, the functions they name, and the
 //! language server's built-in languages.
 use nitride_lsp::{BuiltinLanguage, Builtins};
-use nitride_prepare::{DiskProjectReader, ProjectReader};
+use nitride_prepare::{DiskProjectReader, PreparedProject, ProjectReader};
 use serde_json::Value;
 use std::path::Path;
 
@@ -64,9 +64,7 @@ pub fn observe(language: &str, files: &[String], mode: Mode) -> Result<Vec<Value
 
 /// The prepared grammar of a C# version or a project, as `nitride prepare`
 /// prints it.
-pub fn prepare(language: &str) -> Result<Value, String> {
+pub fn prepare(language: &str) -> Result<PreparedProject, String> {
     let (project, reader) = project(language)?;
-    nitride_prepare::prepare_project_in(project, reader, &NATIVES)
-        .map(|prepared| prepared.data)
-        .map_err(|e| e.to_string())
+    nitride_prepare::prepare_project_in(project, reader, &NATIVES).map_err(|e| e.to_string())
 }

@@ -108,6 +108,17 @@ fn rejected_files_give_exit_code_1() {
     let prepared = run(&["prepare".as_ref(), "csharp7_3".as_ref()]);
     let prepared: Value = serde_json::from_slice(&prepared.stdout).unwrap();
     assert_eq!(prepared["start"], "CSharp.CompilationUnits.CompilationUnit");
+    // As CSNitrogen's parity tool calls it.
+    let output = directory.join("prepared.json");
+    let written = run(&[
+        "prepare".as_ref(),
+        "7.3".as_ref(),
+        "--output".as_ref(),
+        output.as_ref(),
+    ]);
+    assert_eq!(written.status.code(), Some(0), "{written:?}");
+    let text = std::fs::read_to_string(&output).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&text).unwrap(), prepared);
     let unknown = run(&["parse".as_ref(), "99".as_ref(), good.as_ref()]);
     assert_eq!(unknown.status.code(), Some(2));
     std::fs::remove_dir_all(&directory).unwrap();
