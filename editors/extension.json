@@ -1,0 +1,89 @@
+{
+  "id": "csnitride",
+  "name": "C# (Nitride)",
+  "version": "0.1.0",
+  "publisher": "nitride",
+  "description": "C# syntax errors, outline, folding and selection for C# 1 to 15.",
+  "repository": "https://github.com/TovarishN/CSNitride",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "server": {
+    "program": "csnitride",
+    "arguments": [
+      "lsp"
+    ]
+  },
+  "languages": [
+    {
+      "id": "csharp-nitride",
+      "name": "C# (Nitride)",
+      "extensions": [
+        ".cs",
+        ".csharp1",
+        ".csharp1safe",
+        ".csharp2",
+        ".csharp3",
+        ".csharp3noqueries",
+        ".csharp4",
+        ".csharp5",
+        ".csharp6",
+        ".csharp7",
+        ".csharp7_1",
+        ".csharp7_2",
+        ".csharp7_3",
+        ".csharp8",
+        ".csharp9",
+        ".csharp10",
+        ".csharp11",
+        ".csharp12",
+        ".csharp13",
+        ".csharp14",
+        ".csharp15"
+      ],
+      "lineComment": "//",
+      "blockComment": [
+        "/*",
+        "*/"
+      ],
+      "existing": {
+        "vscode": "csharp",
+        "zed": "CSharp"
+      }
+    }
+  ],
+  "settings": {
+    "languageVersion": {
+      "values": [
+        "CSharp1",
+        "CSharp1Safe",
+        "CSharp2",
+        "CSharp3",
+        "CSharp3NoQueries",
+        "CSharp4",
+        "CSharp5",
+        "CSharp6",
+        "CSharp7",
+        "CSharp7_1",
+        "CSharp7_2",
+        "CSharp7_3",
+        "CSharp8",
+        "CSharp9",
+        "CSharp10",
+        "CSharp11",
+        "CSharp12",
+        "CSharp13",
+        "CSharp14",
+        "CSharp15"
+      ],
+      "default": "CSharp14"
+    }
+  },
+  "zed": {
+    "grammar": {
+      "name": "c_sharp",
+      "repository": "https://github.com/tree-sitter/tree-sitter-c-sharp",
+      "rev": "485f0bae0274ac9114797fc10db6f7034e4086e3",
+      "queries": "queries"
+    }
+  }
+}

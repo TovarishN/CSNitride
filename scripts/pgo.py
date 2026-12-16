@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE_DIR = ROOT / 'target/pgo-raw'
@@ -74,7 +75,7 @@ def build(folder, flags, target, env=None):
         command += ['--target', target]
     environment = {**os.environ, 'CARGO_ENCODED_RUSTFLAGS': '\x1f'.join(flags), **(env or {})}
     environment.pop('RUSTFLAGS', None)
-    subprocess.run(command, cwd=ROOT, env=environment, check=True)
+    subprocess.run(command, cwd=ROOT, env=environment, stdout=sys.stderr, check=True)
     return ROOT / 'target' / folder / (target or '') / 'release' / PROGRAM
 
 

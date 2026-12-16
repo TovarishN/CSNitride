@@ -6,7 +6,7 @@ license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
 publish = false
-description = "Profiling and comparison programs for the C# parser"
+description = "Profiling, comparison and packaging programs for the C# parser"
 
 [[bin]]
 name = "csnitride-profile"
@@ -16,10 +16,15 @@ path = "src/profile.rs"
 name = "csnitride-audit"
 path = "src/audit.rs"
 
+[[bin]]
+name = "csnitride-extension"
+path = "src/extension.rs"
+
 [dependencies]
 csnitride = { path = "../csnitride" }
 nitride-cli.workspace = true
 nitride-core.workspace = true
+nitride-extension.workspace = true
 serde_json.workspace = true
 
 [features]

@@ -34,6 +34,11 @@ To edit CSNitrogen's grammars with Nitride's extension, set
 `nitride.server.path` to the `csnitride` program: plain `nitride` does not have
 the C# functions.
 
+## Editor extensions
+
+`python3 scripts/build_extensions.py` builds the VS Code and Zed extensions. See
+[docs/extensions.md](docs/extensions.md) for installing and settings.
+
 ## Work on it with a Nitride checkout
 
 Cargo can take Nitride from a folder in place of the pinned commit. Create
@@ -45,6 +50,7 @@ nitride = { path = "../Nitride/crates/nitride" }
 nitride-cli = { path = "../Nitride/crates/nitride-cli" }
 nitride-codegen = { path = "../Nitride/crates/nitride-codegen" }
 nitride-core = { path = "../Nitride/crates/nitride-core" }
+nitride-extension = { path = "../Nitride/crates/nitride-extension" }
 nitride-lsp = { path = "../Nitride/crates/nitride-lsp" }
 nitride-prepare = { path = "../Nitride/crates/nitride-prepare" }
 ```

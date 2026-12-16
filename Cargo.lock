@@ -63,6 +63,7 @@ dependencies = [
  "csnitride",
  "nitride-cli",
  "nitride-core",
+ "nitride-extension",
  "serde_json",
 ]
 
@@ -121,6 +122,7 @@ dependencies = [
  "nitride",
  "nitride-codegen",
  "nitride-core",
+ "nitride-extension",
  "nitride-lsp",
  "nitride-prepare",
  "nitride-process",
@@ -140,6 +142,14 @@ dependencies = [
 [[package]]
 name = "nitride-core"
 version = "0.4.0"
+
+[[package]]
+name = "nitride-extension"
+version = "0.4.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "nitride-lsp"
@@ -219,6 +229,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
+ "serde_derive",
 ]
 
 [[package]]

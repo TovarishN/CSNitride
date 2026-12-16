@@ -31,7 +31,7 @@ jobs:
           rustup override set stable
       - uses: Swatinem/rust-cache@v2
       - run: python3 scripts/vendor_csharp.py --check
-      - run: python3 -m unittest discover -s scripts
+      - run: python3 -m unittest scripts/test_parser_census.py scripts/test_recovery_quality.py
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: cargo test --locked -p csnitride-tools --features census --test census
@@ -55,3 +55,26 @@ jobs:
           rustup override set stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --workspace --locked
+
+  extensions:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: |
+          rustup toolchain install stable --profile minimal --target wasm32-wasip2
+          rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: python3 -m unittest scripts/test_build_extensions.py
