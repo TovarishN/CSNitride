@@ -1,0 +1,2 @@
+- Do not change bytes in `languages/csharp/Grammars/`; they must match the hashes in `provenance.json`. Run `python3 scripts/vendor_csharp.py --check`.
+- C# trees must not change unless the grammars do. Run `python3 scripts/compare_baseline.py check --program target/release/csnitride --csnitrogen ../CSNitrogen` after a release build.

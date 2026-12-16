@@ -1,0 +1,21 @@
+[package]
+name = "csnitride"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+description = "C# parser and language server, on Nitride"
+
+[dependencies]
+csnitride-natives = { path = "../csnitride-natives" }
+nitride = { workspace = true, features = ["observe"] }
+nitride-core.workspace = true
+nitride-lsp.workspace = true
+nitride-prepare.workspace = true
+serde_json.workspace = true
+
+[build-dependencies]
+csnitride-natives = { path = "../csnitride-natives" }
+nitride = { workspace = true, features = ["build"] }
+serde_json.workspace = true

@@ -1,0 +1,29 @@
+[package]
+name = "csnitride-tools"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+description = "Profiling and comparison programs for the C# parser"
+
+[[bin]]
+name = "csnitride-profile"
+path = "src/profile.rs"
+
+[[bin]]
+name = "csnitride-audit"
+path = "src/audit.rs"
+
+[dependencies]
+csnitride = { path = "../csnitride" }
+nitride-cli.workspace = true
+nitride-core.workspace = true
+serde_json.workspace = true
+
+[features]
+# Measure latency with the ordinary allocator; memory is then reported as null.
+uninstrumented-profiler = ["nitride-cli/uninstrumented-profiler"]
+# Count parser decisions.
+census = ["nitride-cli/census"]
