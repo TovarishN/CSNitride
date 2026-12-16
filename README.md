@@ -60,5 +60,13 @@ python3 scripts/compare_baseline.py check --program target/release/csnitride --c
 The last command compares the trees of every version with those Nitride built
 before this parser left it.
 
+`python3 scripts/pgo.py` builds the optimized program the extensions ship.
+
+More comparisons, each described in its script: `compare_parser_builds.py` and
+`compare_parser_edits.py` time two builds, `recovery_quality.py` compares
+recovery with Roslyn's, and `csharp4_reference.py` compares trees with live
+Nitrogen (its tool needs a checkout: `dotnet build tools/CSNitride.Reference
+-p:NitrogenRoot=PATH`).
+
 `languages/csharp4` is an older snapshot of the C# 4 grammar that benchmarks and
 reference trees pin. Its corpus is from Mono and keeps its own licences.

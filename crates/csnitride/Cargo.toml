@@ -19,3 +19,6 @@ serde_json.workspace = true
 csnitride-natives = { path = "../csnitride-natives" }
 nitride = { workspace = true, features = ["build"] }
 serde_json.workspace = true
+
+[dev-dependencies]
+nitride-codegen.workspace = true

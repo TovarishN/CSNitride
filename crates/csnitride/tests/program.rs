@@ -105,6 +105,9 @@ fn rejected_files_give_exit_code_1() {
     let both = run(&["parse".as_ref(), "14".as_ref(), good.as_ref(), bad.as_ref()]);
     assert_eq!(both.status.code(), Some(1));
     assert_eq!(String::from_utf8(both.stdout).unwrap().lines().count(), 2);
+    let prepared = run(&["prepare".as_ref(), "csharp7_3".as_ref()]);
+    let prepared: Value = serde_json::from_slice(&prepared.stdout).unwrap();
+    assert_eq!(prepared["start"], "CSharp.CompilationUnits.CompilationUnit");
     let unknown = run(&["parse".as_ref(), "99".as_ref(), good.as_ref()]);
     assert_eq!(unknown.status.code(), Some(2));
     std::fs::remove_dir_all(&directory).unwrap();
@@ -144,4 +147,20 @@ fn the_outline_lists_every_kind_of_declaration() {
         "namespace N; union U(int, string) { void M() { } }",
     );
     assert_eq!(outline(&top), ["N/U/M"]);
+}
+
+/// C# 6 `nameof(P)` is both a nameof expression and an invocation.
+#[test]
+fn tied_extensible_alternatives_are_an_error_not_a_failed_parse() {
+    let messages = serve(
+        json!({"languageVersion":"CSharp6"}),
+        "class C { string N => nameof(P); }",
+    );
+    let errors = diagnostics(&messages);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0]["severity"], 1);
+    assert_eq!(
+        errors[0]["range"]["start"],
+        json!({"line":0,"character":22})
+    );
 }

@@ -1,7 +1,7 @@
 //! C# for Nitride: CSNitrogen's grammars, the functions they name, and the
 //! language server's built-in languages.
 use nitride_lsp::{BuiltinLanguage, Builtins};
-use nitride_prepare::DiskProjectReader;
+use nitride_prepare::{DiskProjectReader, ProjectReader};
 use serde_json::Value;
 use std::path::Path;
 
@@ -36,15 +36,11 @@ pub enum Mode {
     Recover,
 }
 
-/// One observation per file, parsed as `language`: a C# version, or the path
+/// The project `language` names, and what reads it: a C# version, or the path
 /// of a project whose grammars may name the C# functions.
-pub fn observe(language: &str, files: &[String], mode: Mode) -> Result<Vec<Value>, String> {
-    let run = match mode {
-        Mode::Strict => nitride::observe::parse_project_in,
-        Mode::Recover => nitride::observe::recover_project_in,
-    };
+fn project(language: &str) -> Result<(&Path, &'static dyn ProjectReader), String> {
     if let Some(version) = version(language) {
-        return run(Path::new(version.project), files, &BUILTINS, &NATIVES);
+        return Ok((Path::new(version.project), &BUILTINS));
     }
     if Path::new(language).extension().is_none() {
         let versions: Vec<_> = BUILTINS.languages.iter().map(|l| l.name).collect();
@@ -53,5 +49,24 @@ pub fn observe(language: &str, files: &[String], mode: Mode) -> Result<Vec<Value
             versions.join(", ")
         ));
     }
-    run(Path::new(language), files, &DiskProjectReader, &NATIVES)
+    Ok((Path::new(language), &DiskProjectReader))
+}
+
+/// One observation per file, parsed as `language`: a C# version or a project's
+/// path.
+pub fn observe(language: &str, files: &[String], mode: Mode) -> Result<Vec<Value>, String> {
+    let (project, reader) = project(language)?;
+    match mode {
+        Mode::Strict => nitride::observe::parse_project_in(project, files, reader, &NATIVES),
+        Mode::Recover => nitride::observe::recover_project_in(project, files, reader, &NATIVES),
+    }
+}
+
+/// The prepared grammar of a C# version or a project, as `nitride prepare`
+/// prints it.
+pub fn prepare(language: &str) -> Result<Value, String> {
+    let (project, reader) = project(language)?;
+    nitride_prepare::prepare_project_in(project, reader, &NATIVES)
+        .map(|prepared| prepared.data)
+        .map_err(|e| e.to_string())
 }

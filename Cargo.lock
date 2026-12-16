@@ -42,6 +42,7 @@ version = "0.1.0"
 dependencies = [
  "csnitride-natives",
  "nitride",
+ "nitride-codegen",
  "nitride-core",
  "nitride-lsp",
  "nitride-prepare",

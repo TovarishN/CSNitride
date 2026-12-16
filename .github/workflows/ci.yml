@@ -1,0 +1,57 @@
+name: CSNitride
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check out the C# sources the baseline reads
+        uses: actions/checkout@v7
+        with:
+          repository: TovarishN/CSNitrogen
+          path: target/CSNitrogen
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+          rustup override set stable
+      - uses: Swatinem/rust-cache@v2
+      - run: python3 scripts/vendor_csharp.py --check
+      - run: python3 -m unittest discover -s scripts
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - run: cargo test --locked -p csnitride-tools --features census --test census
+      - run: cargo build --release --locked -p csnitride
+      - name: Trees are those Nitride built before the move
+        run: python3 scripts/compare_baseline.py check --program target/release/csnitride --csnitrogen target/CSNitrogen
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          rustup toolchain install stable --profile minimal
+          rustup override set stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --locked

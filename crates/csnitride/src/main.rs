@@ -1,7 +1,7 @@
 use csnitride::Mode;
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: csnitride parse <version|project.nproj> <file>... | recover <version|project.nproj> <file>... | lsp | --version";
+const USAGE: &str = "usage: csnitride parse <version|project.nproj> <file>... | recover <version|project.nproj> <file>... | prepare <version|project.nproj> | lsp | --version";
 
 fn main() -> ExitCode {
     match run() {
@@ -32,6 +32,10 @@ fn run() -> Result<bool, Box<dyn std::error::Error>> {
         }
         [flag] if flag == "--version" => {
             println!("CSNitride {}", env!("CARGO_PKG_VERSION"));
+            Ok(true)
+        }
+        [command, language] if command == "prepare" => {
+            println!("{}", csnitride::prepare(language)?);
             Ok(true)
         }
         [command, language, files @ ..] if !files.is_empty() => {
