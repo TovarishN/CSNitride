@@ -16,11 +16,17 @@
 use nitride_core::Diagnostic;
 use nitride_core::preprocess::{CATEGORY, Directive, Preprocessed};
 
+/// What editors may put before a file's text.
+const BYTE_ORDER_MARK: char = '\u{feff}';
+
 /// Preprocesses `source` as C# version `major` with the conditional
 /// `symbols` defined.
 pub fn preprocess(source: &str, major: u8, symbols: &[&str]) -> Preprocessed {
     // Every directive starts with '#'.
-    if !source.contains('#') && !(major <= 6 && source.ends_with('\u{1a}')) {
+    if !source.contains('#')
+        && !source.starts_with(BYTE_ORDER_MARK)
+        && !(major <= 6 && source.ends_with('\u{1a}'))
+    {
         return Preprocessed::default();
     }
     Preprocessor::new(source, major, symbols).run()
@@ -237,6 +243,9 @@ impl<'a> Preprocessor<'a> {
     }
 
     fn run(mut self) -> Preprocessed {
+        if self.source.starts_with(BYTE_ORDER_MARK) {
+            self.mask(0..BYTE_ORDER_MARK.len_utf8());
+        }
         // Historical profiles read a final U+001A as whitespace.
         if self.major <= 6 && self.source.ends_with('\u{1a}') {
             let at = self.source.len() - 1;

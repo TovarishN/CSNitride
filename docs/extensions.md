@@ -11,7 +11,7 @@ needs npm. `--no-pgo` skips the training: quicker to build, slower to parse.
 
 Both give syntax errors, outline, folding and selection for `.cs` files, read as
 C# 14. Files named `.csharp1` to `.csharp15`, `.csharp7_1` and so on always use
-that version. There is no type checking, completion or navigation.
+that version. There is no type checking, completion, navigation or formatting.
 
 ## VS Code
 

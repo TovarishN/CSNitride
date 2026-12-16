@@ -22,12 +22,8 @@ pub mod csharp4 {
 /// The C# version `name` names: `CSharp14`, `csharp14`, `14` or, for 7.3,
 /// `7.3` or `7_3`.
 pub fn version(name: &str) -> Option<&'static BuiltinLanguage> {
-    let name = name.to_lowercase().replace('.', "_");
-    let name = name.strip_prefix("csharp").unwrap_or(&name);
-    BUILTINS
-        .languages
-        .iter()
-        .find(|l| l.name.to_lowercase().strip_prefix("csharp") == Some(name))
+    let name = BUILTINS.version(name).ok()?;
+    BUILTINS.languages.iter().find(|l| l.name == name)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

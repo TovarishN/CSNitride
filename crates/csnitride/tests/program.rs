@@ -175,3 +175,51 @@ fn tied_extensible_alternatives_are_an_error_not_a_failed_parse() {
         json!({"line":0,"character":22})
     );
 }
+
+/// Visual Studio often writes a byte-order mark.
+#[test]
+fn a_byte_order_mark_is_whitespace() {
+    let directory = std::env::temp_dir().join(format!("csnitride-bom-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).unwrap();
+    let plain = directory.join("plain.cs");
+    let marked = directory.join("marked.cs");
+    let twice = directory.join("twice.cs");
+    std::fs::write(&twice, "class C { }\u{feff}").unwrap();
+    let run = |version: &str, file: &std::path::Path| -> Value {
+        let output = Command::new(env!("CARGO_BIN_EXE_csnitride"))
+            .args(["parse", version])
+            .arg(file)
+            .output()
+            .unwrap();
+        let mut observation: Value = serde_json::from_slice(&output.stdout).unwrap();
+        observation.as_object_mut().unwrap().remove("file");
+        observation
+    };
+    for text in [
+        "class C { }\n",
+        "class C { }\n#if A\nclass B { }\n#endif\n",
+        "#if A\nclass B { }\n#endif\nclass C { }\n",
+    ] {
+        std::fs::write(&plain, format!("   {text}")).unwrap();
+        std::fs::write(&marked, format!("\u{feff}{text}")).unwrap();
+        for version in ["1", "4", "7.3", "14", "15"] {
+            let marked = run(version, &marked);
+            assert_eq!(marked["ok"], true, "{version}: {text}: {marked}");
+            let plain = run(version, &plain);
+            assert!(plain["nodes"].is_array());
+            assert_eq!(marked["nodes"], plain["nodes"], "{version}: {text}");
+        }
+    }
+    // Only the first one is a mark.
+    assert_eq!(run("14", &twice)["ok"], false);
+    std::fs::remove_dir_all(&directory).unwrap();
+}
+
+#[test]
+fn a_version_can_be_a_number_in_the_settings() {
+    let messages = serve(json!({"languageVersion": 7.3}), "record R;\n");
+    assert!(!diagnostics(&messages).is_empty());
+    assert!(!messages.iter().any(|m| m["method"] == "window/showMessage"));
+    let messages = serve(json!({"languageVersion": "14"}), "record R;\n");
+    assert!(diagnostics(&messages).is_empty());
+}

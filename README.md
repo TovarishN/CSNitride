@@ -29,7 +29,7 @@ rejected, 2 that nothing could run.
 `nitride prepare` does; CSNitrogen's `eng/nitride-parity` takes either program.
 
 The server reads `.cs` files as C# 14. The `languageVersion` initialization
-option chooses another version, and `.csharp8` or similar suffixes always select
+option chooses another version (`CSharp7_3`, `7.3`), and `.csharp8` or similar suffixes always select
 theirs. It serves diagnostics, highlighting, outline, folding and selection.
 There is no type checking.
 
@@ -45,7 +45,8 @@ the C# functions.
 ## Work on it with a Nitride checkout
 
 Cargo can take Nitride from a folder in place of the pinned commit. Create
-`.cargo/config.toml`, which Git ignores, with the crates you change:
+`.cargo/config.toml`, which Git ignores, with all of these lines, even if you
+change one crate:
 
 ```toml
 [patch."https://github.com/TovarishN/Nitride"]
