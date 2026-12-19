@@ -1,0 +1,12 @@
+syntax module CSharpUnless
+{
+  /// Runs the block when the condition aaaais false. Expands to `if (!(condition)) { ... }`.
+  token UnlessKeyword = "unless";
+
+  extend syntax CSharp.Statements.EmbeddedStatement
+  {
+    | UnlessStatement = UnlessKeyword "("
+      Condition:CSharp.Expressions.Expression ")" Body:CSharp.Statements.Block
+      rewrites <[ if (!($Condition)) $Body ]>
+  }
+}

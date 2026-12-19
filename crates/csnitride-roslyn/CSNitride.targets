@@ -1,0 +1,23 @@
+<Project>
+  <Import Project="$(CSNitridePreviousTargets)" Condition="'$(CSNitridePreviousTargets)' != ''" />
+  <Target Name="CSNitrideExpand" BeforeTargets="CoreCompile" Condition="'$(MSBuildProjectFullPath)' == '$(CSNitrideProject)'">
+    <PropertyGroup>
+      <_CSNitrideIntermediate>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)csnitride', '$(MSBuildProjectDirectory)'))</_CSNitrideIntermediate>
+    </PropertyGroup>
+    <MakeDir Directories="$(_CSNitrideIntermediate)" />
+    <WriteLinesToFile File="$(_CSNitrideIntermediate)/inputs.txt" Lines="@(Compile->'%(FullPath)')" Overwrite="true" />
+    <Exec Command="dotnet &quot;$(CSNitrideRoslynHost)&quot; expand-build"
+          EnvironmentVariables="CSNitrideIntermediate=$(_CSNitrideIntermediate)" />
+    <ReadLinesFromFile File="$(_CSNitrideIntermediate)/originals.txt">
+      <Output TaskParameter="Lines" ItemName="_CSNitrideOriginal" />
+    </ReadLinesFromFile>
+    <ReadLinesFromFile File="$(_CSNitrideIntermediate)/generated.txt">
+      <Output TaskParameter="Lines" ItemName="_CSNitrideGenerated" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <Compile Remove="@(_CSNitrideOriginal)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+      <Compile Include="@(_CSNitrideGenerated)" />
+      <FileWrites Include="@(_CSNitrideGenerated);$(_CSNitrideIntermediate)/inputs.txt;$(_CSNitrideIntermediate)/originals.txt;$(_CSNitrideIntermediate)/generated.txt" />
+    </ItemGroup>
+  </Target>
+</Project>

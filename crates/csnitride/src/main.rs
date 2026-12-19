@@ -1,7 +1,9 @@
 use csnitride::Mode;
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: csnitride parse <version|project.nproj> <file>... | recover <version|project.nproj> <file>... | prepare <version|project.nproj> [--output <file>] | lsp | --version";
+mod roslyn;
+
+const USAGE: &str = "usage: csnitride parse|recover|project-tokens <version|project.nproj> <file>... | prepare <version|project.nproj> [--output <file>] | lsp | build [dotnet build options] | --version";
 
 fn main() -> ExitCode {
     match run() {
@@ -18,18 +20,12 @@ fn main() -> ExitCode {
 fn run() -> Result<bool, Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.as_slice() {
-        [command] if command == "lsp" => {
-            nitride_lsp::serve(
-                std::io::BufReader::new(std::io::stdin()),
-                std::io::stdout().lock(),
-                nitride_lsp::ServeOptions {
-                    natives: csnitride::NATIVES,
-                    builtins: Some(&csnitride::BUILTINS),
-                    ..Default::default()
-                },
-            )?;
+        [command] if command == "lsp" => roslyn::serve(),
+        [command] if command == "syntax-lsp" => {
+            roslyn::syntax_server(std::io::BufReader::new(std::io::stdin()))?;
             Ok(true)
         }
+        [command, options @ ..] if command == "build" => roslyn::build(options),
         [flag] if flag == "--version" => {
             println!("CSNitride {}", env!("CARGO_PKG_VERSION"));
             Ok(true)
@@ -47,6 +43,7 @@ fn run() -> Result<bool, Box<dyn std::error::Error>> {
             let mode = match command.as_str() {
                 "parse" => Mode::Strict,
                 "recover" => Mode::Recover,
+                "project-tokens" => Mode::Projection,
                 _ => return Err(USAGE.into()),
             };
             let mut accepted = true;

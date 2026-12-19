@@ -30,6 +30,7 @@ pub fn version(name: &str) -> Option<&'static BuiltinLanguage> {
 pub enum Mode {
     Strict,
     Recover,
+    Projection,
 }
 
 /// The project `language` names, and what reads it: a C# version, or the path
@@ -55,6 +56,7 @@ pub fn observe(language: &str, files: &[String], mode: Mode) -> Result<Vec<Value
     match mode {
         Mode::Strict => nitride::observe::parse_project_in(project, files, reader, &NATIVES),
         Mode::Recover => nitride::observe::recover_project_in(project, files, reader, &NATIVES),
+        Mode::Projection => nitride::observe::project_tokens_in(project, files, reader, &NATIVES),
     }
 }
 

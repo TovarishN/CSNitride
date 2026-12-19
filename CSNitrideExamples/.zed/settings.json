@@ -1,0 +1,15 @@
+{
+  "file_types": {
+    "C# (Nitride)": ["**/Unless/**/*.cs"],
+    "CSharp": ["**/Unless/bin/**/*.cs", "**/Unless/obj/**/*.cs"]
+  },
+  "languages": {
+    "Nitride Grammar": { "language_servers": ["csnitride", "!nitride"] },
+    "Nitride Project": { "language_servers": ["csnitride", "!nitride"] }
+  },
+  "lsp": {
+    "csnitride": {
+      "initialization_options": { "languageVersion": "CSharp15" }
+    }
+  }
+}

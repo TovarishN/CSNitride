@@ -1,6 +1,6 @@
 """Builds both extensions without training and looks inside them.
 
-Needs npm, and Rust's wasm32-wasip2 target.
+Needs npm, the .NET 11 SDK, and Rust's wasm32-wasip2 target.
 """
 import json
 from pathlib import Path
@@ -35,7 +35,10 @@ class ExtensionTests(unittest.TestCase):
     def test_one_server_for_this_platform(self):
         names = self.archive.namelist()
         program = 'csnitride.exe' if platform().startswith('win32') else 'csnitride'
-        self.assertEqual([n for n in names if '/server/' in n], [f'extension/server/{program}'])
+        native = [n for n in names if n.startswith('extension/server/') and not n.startswith('extension/server/roslyn/')]
+        self.assertEqual(native, [f'extension/server/{program}'])
+        self.assertIn('extension/server/roslyn/CSNitride.Roslyn.dll', names)
+        self.assertIn('extension/server/roslyn/CSNitride.targets', names)
         self.assertEqual([n for n in names if n.endswith('.wasm')], [])
         self.assertEqual(self.vsix.name, f'csnitride-{platform()}-{self.version}.vsix')
 
@@ -53,7 +56,7 @@ class ExtensionTests(unittest.TestCase):
     def test_the_zed_extension(self):
         manifest = tomllib.loads((self.zed / 'extension.toml').read_text())
         self.assertEqual(manifest['version'], self.version)
-        self.assertEqual(manifest['language_servers']['csnitride']['languages'], ['C# (Nitride)', 'CSharp'])
+        self.assertEqual(manifest['language_servers']['csnitride']['languages'], ['C# (Nitride)', 'CSharp', 'Nitride Grammar', 'Nitride Project'])
         self.assertEqual(len(manifest['grammars']['c_sharp']['rev']), 40)
         language, = (self.zed / 'languages').iterdir()
         self.assertIn('cs', tomllib.loads((language / 'config.toml').read_text())['path_suffixes'])

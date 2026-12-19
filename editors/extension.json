@@ -11,6 +11,10 @@
     "program": "csnitride",
     "arguments": [
       "lsp"
+    ],
+    "attachTo": [
+      { "vscode": "ngr", "zed": "Nitride Grammar" },
+      { "vscode": "nproj", "zed": "Nitride Project" }
     ]
   },
   "languages": [

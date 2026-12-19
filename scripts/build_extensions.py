@@ -23,6 +23,7 @@ from pgo import PROGRAM, optimize
 
 ROOT = Path(__file__).resolve().parents[1]
 DESCRIPTION = ROOT / 'editors/extension.json'
+ROSLYN_HOST = ROOT / 'crates/csnitride-roslyn/CSNitride.Roslyn.csproj'
 
 
 def platform():
@@ -62,6 +63,9 @@ def main():
     run('cargo', 'run', '--locked', '-p', 'csnitride-tools', '--bin', 'csnitride-extension', '--',
         DESCRIPTION, '--out', out, '--server', server, '--platform', platform())
     vscode, zed = out / 'vscode', out / 'zed'
+    roslyn = server.parent / 'roslyn'
+    run('dotnet', 'publish', ROSLYN_HOST, '-c', 'Release', '-o', roslyn)
+    shutil.copytree(roslyn, vscode / 'server' / 'roslyn', dirs_exist_ok=True)
     for old in vscode.glob('*.vsix'):
         old.unlink()
     run('npm', 'ci', cwd=vscode)
