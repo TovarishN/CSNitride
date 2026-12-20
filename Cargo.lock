@@ -107,8 +107,8 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "nitride"
-version = "0.4.0"
-source = "git+https://github.com/TovarishN/Nitride?rev=817f5161d3ad0ede0d6023dde557d29868a3cefa#817f5161d3ad0ede0d6023dde557d29868a3cefa"
+version = "0.5.0"
+source = "git+https://github.com/TovarishN/Nitride?rev=3ecc14dee7d365032d0ab2418a0d3ace68c44ba0#3ecc14dee7d365032d0ab2418a0d3ace68c44ba0"
 dependencies = [
  "nitride-codegen",
  "nitride-core",
@@ -118,8 +118,8 @@ dependencies = [
 
 [[package]]
 name = "nitride-cli"
-version = "0.4.0"
-source = "git+https://github.com/TovarishN/Nitride?rev=817f5161d3ad0ede0d6023dde557d29868a3cefa#817f5161d3ad0ede0d6023dde557d29868a3cefa"
+version = "0.5.0"
+source = "git+https://github.com/TovarishN/Nitride?rev=3ecc14dee7d365032d0ab2418a0d3ace68c44ba0#3ecc14dee7d365032d0ab2418a0d3ace68c44ba0"
 dependencies = [
  "nitride",
  "nitride-codegen",
@@ -135,8 +135,8 @@ dependencies = [
 
 [[package]]
 name = "nitride-codegen"
-version = "0.4.0"
-source = "git+https://github.com/TovarishN/Nitride?rev=817f5161d3ad0ede0d6023dde557d29868a3cefa#817f5161d3ad0ede0d6023dde557d29868a3cefa"
+version = "0.5.0"
+source = "git+https://github.com/TovarishN/Nitride?rev=3ecc14dee7d365032d0ab2418a0d3ace68c44ba0#3ecc14dee7d365032d0ab2418a0d3ace68c44ba0"
 dependencies = [
  "nitride-core",
  "self_cell",
@@ -145,13 +145,13 @@ dependencies = [
 
 [[package]]
 name = "nitride-core"
-version = "0.4.0"
-source = "git+https://github.com/TovarishN/Nitride?rev=817f5161d3ad0ede0d6023dde557d29868a3cefa#817f5161d3ad0ede0d6023dde557d29868a3cefa"
+version = "0.5.0"
+source = "git+https://github.com/TovarishN/Nitride?rev=3ecc14dee7d365032d0ab2418a0d3ace68c44ba0#3ecc14dee7d365032d0ab2418a0d3ace68c44ba0"
 
 [[package]]
 name = "nitride-engine-fixture"
-version = "0.4.0"
-source = "git+https://github.com/TovarishN/Nitride?rev=817f5161d3ad0ede0d6023dde557d29868a3cefa#817f5161d3ad0ede0d6023dde557d29868a3cefa"
+version = "0.5.0"
+source = "git+https://github.com/TovarishN/Nitride?rev=3ecc14dee7d365032d0ab2418a0d3ace68c44ba0#3ecc14dee7d365032d0ab2418a0d3ace68c44ba0"
 dependencies = [
  "nitride-codegen",
  "nitride-core",
@@ -160,8 +160,8 @@ dependencies = [
 
 [[package]]
 name = "nitride-extension"
-version = "0.4.0"
-source = "git+https://github.com/TovarishN/Nitride?rev=817f5161d3ad0ede0d6023dde557d29868a3cefa#817f5161d3ad0ede0d6023dde557d29868a3cefa"
+version = "0.5.0"
+source = "git+https://github.com/TovarishN/Nitride?rev=3ecc14dee7d365032d0ab2418a0d3ace68c44ba0#3ecc14dee7d365032d0ab2418a0d3ace68c44ba0"
 dependencies = [
  "serde",
  "serde_json",
@@ -169,8 +169,8 @@ dependencies = [
 
 [[package]]
 name = "nitride-lsp"
-version = "0.4.0"
-source = "git+https://github.com/TovarishN/Nitride?rev=817f5161d3ad0ede0d6023dde557d29868a3cefa#817f5161d3ad0ede0d6023dde557d29868a3cefa"
+version = "0.5.0"
+source = "git+https://github.com/TovarishN/Nitride?rev=3ecc14dee7d365032d0ab2418a0d3ace68c44ba0#3ecc14dee7d365032d0ab2418a0d3ace68c44ba0"
 dependencies = [
  "nitride-codegen",
  "nitride-core",
@@ -180,8 +180,8 @@ dependencies = [
 
 [[package]]
 name = "nitride-prepare"
-version = "0.4.0"
-source = "git+https://github.com/TovarishN/Nitride?rev=817f5161d3ad0ede0d6023dde557d29868a3cefa#817f5161d3ad0ede0d6023dde557d29868a3cefa"
+version = "0.5.0"
+source = "git+https://github.com/TovarishN/Nitride?rev=3ecc14dee7d365032d0ab2418a0d3ace68c44ba0#3ecc14dee7d365032d0ab2418a0d3ace68c44ba0"
 dependencies = [
  "nitride-codegen",
  "nitride-core",
@@ -192,8 +192,8 @@ dependencies = [
 
 [[package]]
 name = "nitride-process"
-version = "0.4.0"
-source = "git+https://github.com/TovarishN/Nitride?rev=817f5161d3ad0ede0d6023dde557d29868a3cefa#817f5161d3ad0ede0d6023dde557d29868a3cefa"
+version = "0.5.0"
+source = "git+https://github.com/TovarishN/Nitride?rev=3ecc14dee7d365032d0ab2418a0d3ace68c44ba0#3ecc14dee7d365032d0ab2418a0d3ace68c44ba0"
 dependencies = [
  "nitride-core",
  "serde_json",
@@ -201,8 +201,8 @@ dependencies = [
 
 [[package]]
 name = "nitride-stdlib"
-version = "0.4.0"
-source = "git+https://github.com/TovarishN/Nitride?rev=817f5161d3ad0ede0d6023dde557d29868a3cefa#817f5161d3ad0ede0d6023dde557d29868a3cefa"
+version = "0.5.0"
+source = "git+https://github.com/TovarishN/Nitride?rev=3ecc14dee7d365032d0ab2418a0d3ace68c44ba0#3ecc14dee7d365032d0ab2418a0d3ace68c44ba0"
 dependencies = [
  "serde_json",
  "sha2",
@@ -210,8 +210,8 @@ dependencies = [
 
 [[package]]
 name = "nitride-testing"
-version = "0.4.0"
-source = "git+https://github.com/TovarishN/Nitride?rev=817f5161d3ad0ede0d6023dde557d29868a3cefa#817f5161d3ad0ede0d6023dde557d29868a3cefa"
+version = "0.5.0"
+source = "git+https://github.com/TovarishN/Nitride?rev=3ecc14dee7d365032d0ab2418a0d3ace68c44ba0#3ecc14dee7d365032d0ab2418a0d3ace68c44ba0"
 dependencies = [
  "nitride-codegen",
  "nitride-core",

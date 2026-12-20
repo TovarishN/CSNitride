@@ -1,0 +1,153 @@
+name: Editor release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editor-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux-x64
+            server: csnitride
+          - os: windows-2025
+            platform: win32-x64
+            server: csnitride.exe
+          - os: macos-15
+            platform: darwin-arm64
+            server: csnitride
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      SERVER: ${{ matrix.server }}
+      RELEASE_TAG: ${{ github.ref_name }}
+      RELEASE_REF_TYPE: ${{ github.ref_type }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            8.0.x
+            11.0.x
+      - name: Install Rust and the Zed extension target
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-wasip2
+          rustup override set stable
+      - name: Build and verify editor extensions
+        run: python3 scripts/build_extensions.py --no-pgo
+      - name: Verify the packaged server with the Unless example
+        working-directory: CSNitrideExamples
+        run: |
+          "../dist/vscode/server/$SERVER" build
+          dotnet Unless/bin/Debug/net8.0/Unless.dll
+      - name: Stage the VSIX and archive the Zed extension with its native server
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import tomllib
+          import zipfile
+
+          platform = os.environ["PLATFORM"]
+          server = os.environ["SERVER"]
+          version = tomllib.loads(Path("Cargo.toml").read_text())["workspace"]["package"]["version"]
+          if os.environ["RELEASE_REF_TYPE"] == "tag" and os.environ["RELEASE_TAG"] != f"v{version}":
+              raise SystemExit("Release tag does not match Cargo.toml")
+
+          dist = Path("dist")
+          zed = dist / "zed"
+          vscode = dist / "vscode"
+          assets = dist / "release-assets"
+          assets.mkdir(exist_ok=True)
+          vsix = vscode / f"csnitride-{platform}-{version}.vsix"
+          with zipfile.ZipFile(vsix) as archive:
+              manifest = json.loads(archive.read("extension/package.json"))
+              assert manifest["version"] == version
+              assert f"extension/server/{server}" in archive.namelist()
+              archive.getinfo("extension/server/roslyn/CSNitride.Roslyn.dll")
+              assert archive.testzip() is None
+          shutil.copy2(vsix, assets)
+
+          manifest = tomllib.loads((zed / "extension.toml").read_text())
+          assert manifest["version"] == version
+          output = assets / f"csnitride-{version}-{platform}-zed.zip"
+          with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+              for name in ("extension.toml", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE"):
+                  archive.write(zed / name, Path("zed") / name)
+              for folder in ("src", "languages"):
+                  for path in sorted((zed / folder).rglob("*")):
+                      if path.is_file():
+                          archive.write(path, Path("zed") / path.relative_to(zed))
+              archive.write(zed / "target/wasm32-wasip2/release/csnitride.wasm", "zed/extension.wasm")
+              for path in sorted((vscode / "server").rglob("*")):
+                  if path.is_file():
+                      archive.write(path, path.relative_to(vscode))
+          with zipfile.ZipFile(output) as archive:
+              archive.getinfo("zed/extension.wasm")
+              archive.getinfo(f"server/{server}")
+              archive.getinfo("server/roslyn/CSNitride.Roslyn.dll")
+              assert archive.testzip() is None
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: editors-${{ matrix.platform }}
+          path: dist/release-assets/*
+          if-no-files-found: error
+
+  publish:
+    needs: packages
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: editors-*
+          merge-multiple: true
+          path: dist
+      - name: Verify assets and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          for platform in linux-x64 win32-x64 darwin-arm64; do
+            test -s "dist/csnitride-$platform-$version.vsix"
+            test -s "dist/csnitride-$version-$platform-zed.zip"
+          done
+          (cd dist && sha256sum *.vsix *-zed.zip > SHA256SUMS.txt)
+          if gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft' > release-state.txt 2>/dev/null; then
+            test "$(cat release-state.txt)" = true
+          else
+            notes=()
+            if [[ -f "docs/releases/$version.md" ]]; then
+              notes=(--notes-file "docs/releases/$version.md")
+            fi
+            gh release create "$RELEASE_TAG" --verify-tag --draft --generate-notes "${notes[@]}" --title "CSNitride $RELEASE_TAG"
+          fi
+          gh release upload "$RELEASE_TAG" dist/* --clobber
+          gh release edit "$RELEASE_TAG" --draft=false

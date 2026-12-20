@@ -11,13 +11,13 @@ repository = "https://github.com/TovarishN/CSNitride"
 
 # One Nitride commit for every crate. README.md shows how to use a checkout.
 [workspace.dependencies]
-nitride = { git = "https://github.com/TovarishN/Nitride", rev = "817f5161d3ad0ede0d6023dde557d29868a3cefa" }
-nitride-cli = { git = "https://github.com/TovarishN/Nitride", rev = "817f5161d3ad0ede0d6023dde557d29868a3cefa", default-features = false }
-nitride-codegen = { git = "https://github.com/TovarishN/Nitride", rev = "817f5161d3ad0ede0d6023dde557d29868a3cefa" }
-nitride-core = { git = "https://github.com/TovarishN/Nitride", rev = "817f5161d3ad0ede0d6023dde557d29868a3cefa" }
-nitride-extension = { git = "https://github.com/TovarishN/Nitride", rev = "817f5161d3ad0ede0d6023dde557d29868a3cefa" }
-nitride-lsp = { git = "https://github.com/TovarishN/Nitride", rev = "817f5161d3ad0ede0d6023dde557d29868a3cefa", default-features = false }
-nitride-prepare = { git = "https://github.com/TovarishN/Nitride", rev = "817f5161d3ad0ede0d6023dde557d29868a3cefa" }
+nitride = { git = "https://github.com/TovarishN/Nitride", rev = "3ecc14dee7d365032d0ab2418a0d3ace68c44ba0" }
+nitride-cli = { git = "https://github.com/TovarishN/Nitride", rev = "3ecc14dee7d365032d0ab2418a0d3ace68c44ba0", default-features = false }
+nitride-codegen = { git = "https://github.com/TovarishN/Nitride", rev = "3ecc14dee7d365032d0ab2418a0d3ace68c44ba0" }
+nitride-core = { git = "https://github.com/TovarishN/Nitride", rev = "3ecc14dee7d365032d0ab2418a0d3ace68c44ba0" }
+nitride-extension = { git = "https://github.com/TovarishN/Nitride", rev = "3ecc14dee7d365032d0ab2418a0d3ace68c44ba0" }
+nitride-lsp = { git = "https://github.com/TovarishN/Nitride", rev = "3ecc14dee7d365032d0ab2418a0d3ace68c44ba0", default-features = false }
+nitride-prepare = { git = "https://github.com/TovarishN/Nitride", rev = "3ecc14dee7d365032d0ab2418a0d3ace68c44ba0" }
 serde_json = "1"
 
 # The same settings as Nitride's. Tests prepare every grammar, which takes
