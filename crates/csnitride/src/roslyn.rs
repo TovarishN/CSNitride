@@ -1,10 +1,10 @@
-//! Select the Roslyn host for workspaces that declare C# syntax rewrites.
+//! Select the Roslyn host for workspaces with a grammar manifest and C# project.
+use crate::workspace::{self, Workspace};
 use serde_json::Value;
 use std::io::{self, BufRead, BufReader, Cursor, Read, Write};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
-const CONFIGURATION: &str = "csnitride.json";
 const HOST: &str = "CSNitride.Roslyn.dll";
 
 pub fn syntax_server(input: impl BufRead + Send + 'static) -> io::Result<()> {
@@ -30,20 +30,27 @@ pub fn serve() -> Result<bool, Box<dyn std::error::Error>> {
         .into_iter()
         .flatten()
         .map(|folder| &folder["uri"]);
-    let configuration = folders
+    let directories: Vec<_> = folders
         .chain(std::iter::once(&params["rootUri"]))
         .filter_map(Value::as_str)
         .filter_map(file_uri)
-        .find_map(|folder| configuration_at(&folder));
+        .collect();
+    let workspace = match workspace::discover(&directories) {
+        Ok(workspace) => workspace,
+        Err(error) => {
+            eprintln!("CSNitride workspace selection: {error}");
+            None
+        }
+    };
 
     // Replay the initialize message to the selected server, including any
     // subsequent bytes already buffered when reading the headers.
     let replay = Cursor::new(frame).chain(input);
-    let Some(configuration) = configuration else {
+    let Some(workspace) = workspace else {
         syntax_server(replay)?;
         return Ok(true);
     };
-    let mut host = host_command("serve", &configuration)?;
+    let mut host = host_command("serve", &workspace)?;
     if let Some(trace) = std::env::var_os("CSNITRIDE_TRACE") {
         host.arg(trace);
     }
@@ -56,15 +63,16 @@ pub fn serve() -> Result<bool, Box<dyn std::error::Error>> {
 }
 
 pub fn build(options: &[String]) -> Result<bool, Box<dyn std::error::Error>> {
-    let configuration = configuration_at(&std::env::current_dir()?)
-        .ok_or("could not find csnitride.json in this directory or its parents")?;
-    Ok(host_command("build", &configuration)?
+    let workspace = workspace::discover(&[std::env::current_dir()?])?.ok_or(
+        "expected nitride.nproj with one .csproj in its workspace, or an explicit csnitride.json",
+    )?;
+    Ok(host_command("build", &workspace)?
         .args(options)
         .status()?
         .success())
 }
 
-fn host_command(action: &str, configuration: &Path) -> io::Result<Command> {
+fn host_command(action: &str, workspace: &Workspace) -> io::Result<Command> {
     let executable = std::env::current_exe()?;
     let default = executable.with_file_name("roslyn").join(HOST);
     let host = std::env::var_os("CSNITRIDE_ROSLYN_HOST").map_or(default, PathBuf::from);
@@ -78,16 +86,11 @@ fn host_command(action: &str, configuration: &Path) -> io::Result<Command> {
     command
         .arg(host)
         .arg(action)
-        .arg(configuration)
+        .arg(&workspace.root)
+        .arg(&workspace.manifest)
+        .arg(&workspace.project)
         .arg(executable);
     Ok(command)
-}
-
-fn configuration_at(directory: &Path) -> Option<PathBuf> {
-    directory
-        .ancestors()
-        .map(|dir| dir.join(CONFIGURATION))
-        .find(|path| path.is_file())
 }
 
 fn first_message(input: &mut impl BufRead) -> io::Result<Option<(Vec<u8>, Value)>> {
@@ -145,6 +148,7 @@ fn file_uri(uri: &str) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::Path;
 
     #[test]
     fn reads_only_the_initialize_frame() {

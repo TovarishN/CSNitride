@@ -2,24 +2,25 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.CodeAnalysis.Text;
 
 if (args is ["expand-build"])
     return await BuildSupport.Expand();
-if (args is ["build", string buildConfig, string buildExecutable, .. var buildArguments])
-    return await BuildSupport.Run(buildConfig, buildExecutable, buildArguments);
-if (args is not ["serve", string configuration, string executable, ..])
+if (args is not [("serve" or "build") and var action, string root, string manifest,
+                string project, string executable, .. var options])
 {
-    Console.Error.WriteLine("Usage: CSNitride.Roslyn serve <csnitride.json> <csnitride> [trace-file]");
+    Console.Error.WriteLine("Usage: CSNitride.Roslyn serve|build <workspace> <manifest> <project> <csnitride> [options]");
     return 2;
 }
 
-configuration = Path.GetFullPath(configuration);
-var settings = WorkspaceSettings.Read(configuration);
+var settings = new WorkspaceSettings(manifest, project);
 executable = Path.GetFullPath(executable);
-string root = Path.GetDirectoryName(configuration)!;
+if (action == "build")
+    return await BuildSupport.Run(settings, executable, options);
+
 var sourceFiles = new ProjectSources(Path.GetDirectoryName(settings.Project)!);
-string? trace = args.Length > 3 ? args[3] : null;
+string? trace = options.FirstOrDefault();
 using var lifetime = new CancellationTokenSource();
 using var nitride = Process.Start(new ProcessStartInfo(executable)
 {
@@ -76,6 +77,19 @@ try
     while (editor.Read() is { } message)
     {
         string? method = message.TryGetProperty("method", out var name) ? name.GetString() : null;
+        if (method == "initialize")
+        {
+            var initialize = JsonNode.Parse(message.GetRawText())!.AsObject();
+            var parameters = initialize["params"]!.AsObject();
+            if (parameters["initializationOptions"] is not JsonObject initializationOptions)
+            {
+                initializationOptions = new JsonObject();
+                parameters["initializationOptions"] = initializationOptions;
+            }
+            initializationOptions["workspaceManifestUri"] = new Uri(Path.GetFullPath(settings.Manifest)).AbsoluteUri;
+            backend.Send(initialize);
+            continue;
+        }
         if (method == "exit")
         {
             backend.Send(message);

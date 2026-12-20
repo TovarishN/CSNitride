@@ -2,6 +2,7 @@ use csnitride::Mode;
 use std::process::ExitCode;
 
 mod roslyn;
+mod workspace;
 
 const USAGE: &str = "usage: csnitride parse|recover|project-tokens <version|project.nproj> <file>... | prepare <version|project.nproj> [--output <file>] | lsp | build [dotnet build options] | --version";
 
