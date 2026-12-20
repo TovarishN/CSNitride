@@ -1,7 +1,7 @@
 {
   "id": "csnitride",
   "name": "C# (Nitride)",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "nitride",
   "description": "C# syntax errors, outline, folding and selection for C# 1 to 15.",
   "repository": "https://github.com/TovarishN/CSNitride",

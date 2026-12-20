@@ -58,9 +58,9 @@ quote refresh open C# files and their Roslyn projections before you save. While 
 the editor can keep using the last valid grammar. A command-line build reads the
 saved grammar.
 
-Use the .NET 11 SDK for the Roslyn host. The extension build bundles it with the
-VS Code server and places a copy beside the native binary for Zed. To add it to
-a local CSNitride build:
+Install the .NET 11 SDK for Roslyn features and `csnitride build`. CSNitride
+loads Roslyn from the SDK's `dotnet-format` tools. The packages include the
+CSNitride host, which can also be published beside a local native build:
 
 ```sh
 cargo build --release
@@ -74,7 +74,7 @@ Additional `dotnet build` options, such as `-c Release`, pass through.
 ## VS Code
 
 ```sh
-code --install-extension dist/vscode/csnitride-darwin-arm64-0.1.0.vsix
+code --install-extension dist/vscode/csnitride-darwin-arm64-0.1.1.vsix
 ```
 
 The server is inside. `csnitride.languageVersion` selects another version for

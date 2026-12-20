@@ -37,7 +37,8 @@ class ExtensionTests(unittest.TestCase):
         program = 'csnitride.exe' if platform().startswith('win32') else 'csnitride'
         native = [n for n in names if n.startswith('extension/server/') and not n.startswith('extension/server/roslyn/')]
         self.assertEqual(native, [f'extension/server/{program}'])
-        self.assertIn('extension/server/roslyn/CSNitride.Roslyn.dll', names)
+        managed = [name for name in names if name.startswith('extension/server/roslyn/') and name.endswith('.dll')]
+        self.assertEqual(managed, ['extension/server/roslyn/CSNitride.Roslyn.dll'])
         self.assertIn('extension/server/roslyn/CSNitride.targets', names)
         self.assertEqual([n for n in names if n.endswith('.wasm')], [])
         self.assertEqual(self.vsix.name, f'csnitride-{platform()}-{self.version}.vsix')
