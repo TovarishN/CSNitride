@@ -4,12 +4,17 @@ on:
   push:
     tags: ['v*.*.*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to rebuild and publish
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: editor-release-${{ github.ref }}
+  group: editor-release-${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -32,12 +37,14 @@ jobs:
       run:
         shell: bash
     env:
-      PLATFORM: ${{ matrix.platform }}
+      RELEASE_PLATFORM: ${{ matrix.platform }}
       SERVER: ${{ matrix.server }}
-      RELEASE_TAG: ${{ github.ref_name }}
-      RELEASE_REF_TYPE: ${{ github.ref_type }}
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      RELEASE_REF_TYPE: ${{ inputs.tag && 'tag' || github.ref_type }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -58,8 +65,8 @@ jobs:
       - name: Verify the packaged server with the Unless example
         working-directory: CSNitrideExamples
         run: |
-          "../dist/vscode/server/$SERVER" build
-          dotnet Unless/bin/Debug/net8.0/Unless.dll
+          "../dist/vscode/server/$SERVER" build --output "$RUNNER_TEMP/Unless"
+          dotnet "$RUNNER_TEMP/Unless/Unless.dll"
       - name: Stage the VSIX and archive the Zed extension with its native server
         run: |
           python3 - <<'PY'
@@ -70,7 +77,7 @@ jobs:
           import tomllib
           import zipfile
 
-          platform = os.environ["PLATFORM"]
+          platform = os.environ["RELEASE_PLATFORM"]
           server = os.environ["SERVER"]
           version = tomllib.loads(Path("Cargo.toml").read_text())["workspace"]["package"]["version"]
           if os.environ["RELEASE_REF_TYPE"] == "tag" and os.environ["RELEASE_TAG"] != f"v{version}":
@@ -118,12 +125,14 @@ jobs:
 
   publish:
     needs: packages
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.tag, 'v')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
       - uses: actions/download-artifact@v8
         with:
           pattern: editors-*
@@ -132,7 +141,7 @@ jobs:
       - name: Verify assets and publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           version="${RELEASE_TAG#v}"
           for platform in linux-x64 win32-x64 darwin-arm64; do
