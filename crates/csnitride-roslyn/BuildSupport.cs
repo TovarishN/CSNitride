@@ -2,13 +2,11 @@ using System.Diagnostics;
 
 internal static class BuildSupport
 {
-    public static async Task<int> Run(string configuration, string executable, string[] arguments)
+    public static async Task<int> Run(WorkspaceSettings settings, string executable, string[] arguments)
     {
-        configuration = Path.GetFullPath(configuration);
-        var settings = WorkspaceSettings.Read(configuration);
         var info = new ProcessStartInfo("dotnet") { UseShellExecute = false };
         info.Environment["CSNitrideProject"] = settings.Project;
-        info.Environment["CSNitrideConfiguration"] = configuration;
+        info.Environment["CSNitrideManifest"] = settings.Manifest;
         info.Environment["CSNitrideExecutable"] = Path.GetFullPath(executable);
         info.Environment["CSNitrideRoslynHost"] = typeof(BuildSupport).Assembly.Location;
         info.Environment["CSNitridePreviousTargets"] = Environment.GetEnvironmentVariable("CustomAfterMicrosoftCommonTargets") ?? "";
@@ -24,7 +22,7 @@ internal static class BuildSupport
 
     public static async Task<int> Expand()
     {
-        var settings = WorkspaceSettings.Read(Variable("CSNitrideConfiguration"));
+        var settings = new WorkspaceSettings(Variable("CSNitrideManifest"), Variable("CSNitrideProject"));
         string executable = Variable("CSNitrideExecutable");
         string intermediate = Variable("CSNitrideIntermediate");
         string projectDirectory = Path.GetDirectoryName(settings.Project)!;

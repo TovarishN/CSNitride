@@ -31,8 +31,8 @@ rejected, 2 that nothing could run.
 The server reads `.cs` files as C# 14. The `languageVersion` initialization
 option chooses another version (`CSharp7_3`, `7.3`), and `.csharp8` or similar suffixes always select
 theirs. It serves diagnostics, highlighting, outline, folding and selection.
-Workspaces that declare C# syntax extensions in `csnitride.json` can use Roslyn
-for hover, completion, and definition navigation. See the
+Workspaces with a Nitride manifest and a C# project can use Roslyn for hover,
+completion, and definition navigation. See the
 [extension guide](docs/extensions.md#extended-c-with-roslyn) for configuration
 and the `csnitride build` entry point. The [Unless example](CSNitrideExamples)
 demonstrates a composed C# 15 grammar and an inline rewrite.

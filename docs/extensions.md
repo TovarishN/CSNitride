@@ -12,13 +12,19 @@ needs npm. `--no-pgo` skips the training: quicker to build, slower to parse.
 Both give syntax errors, outline, folding and selection for `.cs` files, read as
 C# 14. Files named `.csharp1` to `.csharp15`, `.csharp7_1` and so on always use
 that version. Syntax keyword completion and hover for documented grammar rules
-are available. Workspaces with `csnitride.json` can also use Roslyn for C# hover,
-completion, and Go to Definition in files that use custom syntax.
+are available. Workspaces with a Nitride manifest and a C# project can also
+use Roslyn for C# hover, completion, and Go to Definition in files that use
+custom syntax.
 
 ## Extended C# with Roslyn
 
-In the workspace root, add a `csnitride.json` that names the composed grammar
-manifest and the existing C# project.
+Open the folder containing `nitride.nproj` and one `.csproj`. CSNitride finds
+the project in that folder or its subfolders, skipping hidden folders and
+`bin`, `obj`, `target`, `dist`, and `node_modules`.
+
+When discovery is ambiguous, or when using a different manifest filename,
+put a `csnitride.json` in the workspace root to select both paths explicitly.
+CSNitride resolves relative paths against that file's directory.
 
 ```json
 {
@@ -61,7 +67,7 @@ cargo build --release
 dotnet publish crates/csnitride-roslyn/CSNitride.Roslyn.csproj -c Release -o target/release/roslyn
 ```
 
-Run `csnitride build` from the configured workspace to compile it. CSNitride
+Run `csnitride build` from the workspace or one of its subfolders. CSNitride
 supplies its MSBuild target for that invocation and leaves the `.csproj` standard.
 Additional `dotnet build` options, such as `-c Release`, pass through.
 

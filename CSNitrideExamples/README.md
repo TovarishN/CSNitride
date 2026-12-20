@@ -4,8 +4,8 @@
 Both use `unless (condition) { ... }` in ordinary `.cs` files. The [workspace grammar](nitride.nproj)
 extends CSNitride's existing C# 15 project with [Unless.ngr](Unless/Unless.ngr).
 The inline `rewrites` clause in [Unless.ngr](Unless/Unless.ngr) expands the statement to
-`if (!(condition)) { ... }` for Roslyn. [csnitride.json](csnitride.json) points
-CSNitride to the manifest and C# project.
+`if (!(condition)) { ... }` for Roslyn. CSNitride discovers the root
+`nitride.nproj` and the single project, `Unless/Unless.csproj`.
 
 From the CSNitride repository root, build the server and publish its Roslyn
 host with the .NET 11 SDK.
