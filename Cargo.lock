@@ -38,7 +38,7 @@ dependencies = [
 
 [[package]]
 name = "csnitride"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "csnitride-natives",
  "nitride",
@@ -51,14 +51,14 @@ dependencies = [
 
 [[package]]
 name = "csnitride-natives"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nitride-core",
 ]
 
 [[package]]
 name = "csnitride-tools"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "csnitride",
  "nitride-cli",

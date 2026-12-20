@@ -64,8 +64,12 @@ def main():
         DESCRIPTION, '--out', out, '--server', server, '--platform', platform())
     vscode, zed = out / 'vscode', out / 'zed'
     roslyn = server.parent / 'roslyn'
+    bundled_host = vscode / 'server' / 'roslyn'
+    for path in (roslyn, bundled_host):
+        if path.exists():
+            shutil.rmtree(path)
     run('dotnet', 'publish', ROSLYN_HOST, '-c', 'Release', '-o', roslyn)
-    shutil.copytree(roslyn, vscode / 'server' / 'roslyn', dirs_exist_ok=True)
+    shutil.copytree(roslyn, bundled_host)
     for old in vscode.glob('*.vsix'):
         old.unlink()
     run('npm', 'ci', cwd=vscode)

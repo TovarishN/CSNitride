@@ -93,7 +93,9 @@ jobs:
               manifest = json.loads(archive.read("extension/package.json"))
               assert manifest["version"] == version
               assert f"extension/server/{server}" in archive.namelist()
-              archive.getinfo("extension/server/roslyn/CSNitride.Roslyn.dll")
+              dlls = [name for name in archive.namelist()
+                      if name.startswith("extension/server/roslyn/") and name.endswith(".dll")]
+              assert dlls == ["extension/server/roslyn/CSNitride.Roslyn.dll"]
               assert archive.testzip() is None
           shutil.copy2(vsix, assets)
 
@@ -114,7 +116,9 @@ jobs:
           with zipfile.ZipFile(output) as archive:
               archive.getinfo("zed/extension.wasm")
               archive.getinfo(f"server/{server}")
-              archive.getinfo("server/roslyn/CSNitride.Roslyn.dll")
+              dlls = [name for name in archive.namelist()
+                      if name.startswith("server/roslyn/") and name.endswith(".dll")]
+              assert dlls == ["server/roslyn/CSNitride.Roslyn.dll"]
               assert archive.testzip() is None
           PY
       - uses: actions/upload-artifact@v7
