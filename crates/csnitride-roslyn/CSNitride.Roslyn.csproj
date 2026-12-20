@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RoslynTools>$(MSBuildSDKsPath)/../DotnetTools/dotnet-format</RoslynTools>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="CSNitride.targets" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(MSBuildSDKsPath)/../../../LICENSE.txt" Link="DotNetSdk.LICENSE.txt"
+          Condition="Exists('$(MSBuildSDKsPath)/../../../LICENSE.txt')" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(MSBuildSDKsPath)/../../../ThirdPartyNotices.txt" Link="DotNetSdk.ThirdPartyNotices.txt"
+          Condition="Exists('$(MSBuildSDKsPath)/../../../ThirdPartyNotices.txt')" CopyToOutputDirectory="PreserveNewest" />
+    <Reference Include="$(RoslynTools)/Microsoft.CodeAnalysis*.dll" />
+    <Reference Include="$(RoslynTools)/System.Composition*.dll" />
+    <Reference Include="$(RoslynTools)/Humanizer.dll" />
+    <Reference Include="$(RoslynTools)/Microsoft.DiaSymReader.dll" />
+  </ItemGroup>
+</Project>

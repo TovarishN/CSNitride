@@ -21,8 +21,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: TovarishN/CSNitrogen
-          path: target/CSNitrogen
-          fetch-depth: 0
+          ref: 46f05b31ba5ef2169b772428921f9353e71dddb4
+          path: .ci/CSNitrogen
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -37,7 +37,7 @@ jobs:
       - run: cargo test --locked -p csnitride-tools --features census --test census
       - run: cargo build --release --locked -p csnitride
       - name: Trees are those Nitride built before the move
-        run: python3 scripts/compare_baseline.py check --program target/release/csnitride --csnitrogen target/CSNitrogen
+        run: python3 scripts/compare_baseline.py check --program target/release/csnitride --csnitrogen .ci/CSNitrogen
 
   test:
     strategy:
@@ -73,8 +73,18 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            8.0.x
+            11.0.x
       - run: |
           rustup toolchain install stable --profile minimal --target wasm32-wasip2
           rustup default stable
       - uses: Swatinem/rust-cache@v2
       - run: python3 -m unittest scripts/test_build_extensions.py
+      - name: Build and run the Unless example
+        working-directory: CSNitrideExamples
+        run: |
+          ../target/release/csnitride build
+          dotnet Unless/bin/Debug/net8.0/Unless.dll

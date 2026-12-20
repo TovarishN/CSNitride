@@ -11,7 +11,59 @@ needs npm. `--no-pgo` skips the training: quicker to build, slower to parse.
 
 Both give syntax errors, outline, folding and selection for `.cs` files, read as
 C# 14. Files named `.csharp1` to `.csharp15`, `.csharp7_1` and so on always use
-that version. There is no type checking, completion, navigation or formatting.
+that version. Syntax keyword completion and hover for documented grammar rules
+are available. Workspaces with `csnitride.json` can also use Roslyn for C# hover,
+completion, and Go to Definition in files that use custom syntax.
+
+## Extended C# with Roslyn
+
+In the workspace root, add a `csnitride.json` that names the composed grammar
+manifest and the existing C# project.
+
+```json
+{
+  "manifest": "nitride.nproj",
+  "project": "Unless/Unless.csproj"
+}
+```
+
+Use Nitride's `rewrites <[ ... ]>` clause on a grammar alternative to give its
+C# expansion. The quote can splice labeled syntax fields into the generated C#.
+
+```ngr
+token UnlessKeyword = "unless";
+
+extend syntax CSharp.Statements.EmbeddedStatement
+{
+  | UnlessStatement = UnlessKeyword "("
+    Condition:CSharp.Expressions.Expression ")" Body:CSharp.Statements.Block
+    rewrites <[ if (!($Condition)) $Body ]>
+}
+```
+
+Nitride parses the quote in the category being extended. CSNitride maps
+Roslyn's results in `$Condition` and `$Body` back to the original `.cs` buffer,
+including unsaved edits. Syntax diagnostics and navigation on extension
+tokens come from CSNitride.
+
+With the Nitride grammar language installed, the CSNitride server also receives
+open `.ngr` and `.nproj` buffers. Valid edits to the grammar or the rewrite
+quote refresh open C# files and their Roslyn projections before you save. While a grammar edit is incomplete,
+the editor can keep using the last valid grammar. A command-line build reads the
+saved grammar.
+
+Use the .NET 11 SDK for the Roslyn host. The extension build bundles it with the
+VS Code server and places a copy beside the native binary for Zed. To add it to
+a local CSNitride build:
+
+```sh
+cargo build --release
+dotnet publish crates/csnitride-roslyn/CSNitride.Roslyn.csproj -c Release -o target/release/roslyn
+```
+
+Run `csnitride build` from the configured workspace to compile it. CSNitride
+supplies its MSBuild target for that invocation and leaves the `.csproj` standard.
+Additional `dotnet build` options, such as `-c Release`, pass through.
 
 ## VS Code
 
