@@ -111,3 +111,32 @@ With Zed's C# extension off, the files are called `C# (Nitride)`.
 `editors/extension.json` describes both extensions; Nitride's
 [generator](https://github.com/TovarishN/Nitride/blob/main/docs/guides/extensions.md)
 writes them. `editors/queries` holds Zed's colours and outline.
+
+### Develop with the latest local server
+
+On macOS or Linux, point Zed at the development launcher in your CSNitride
+checkout. Use an absolute path in your Zed user settings.
+
+```json
+{
+  "lsp": {
+    "csnitride": {
+      "binary": { "path": "/path/to/CSNitride/scripts/dev-server.sh" }
+    }
+  }
+}
+```
+
+The launcher builds the checkout and publishes its Roslyn host before each
+server start. Run `editor: restart language server` in Zed after changing or pulling
+server code. The running session has its own copy of both artifacts.
+
+Run `./scripts/dev-server.sh status` from the CSNitride checkout to compare
+each session launched by this script against a fresh build. The report shows its
+PID and working directory and marks it current or stale. It also reports when
+there are no running sessions started by this launcher. The command checks
+your working checkout through Cargo and .NET. Update the checkout separately
+if you want changes from GitHub.
+
+VS Code can use the same launcher through `csnitride.server.path`. Use a normal
+bundled server for projects that do not need a development build.
